@@ -196,13 +196,13 @@ export function WaitTimerClient({ restaurants }: { restaurants: Restaurant[] }) 
         <TimerSkeleton />
       ) : (
         <>
-          <section className="rounded-xl bg-[#1c1917] text-[#f6f5f2] p-4 flex items-center justify-between gap-4">
+          <section className="rounded-xl bg-[#1c1917] text-[#f6f5f2] px-4 py-3.5 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="text-xs text-stone-300">Unpaid wait this week</p>
-              <p className="font-display text-3xl font-extrabold text-[#ea580c] tabular-nums mt-0.5">
+              <p className="font-display text-2xl font-extrabold text-[#ea580c] tabular-nums mt-0.5">
                 {weeklySummary ? formatInr(weeklySummary.estimatedLostInr) : '₹0'}
               </p>
-              <p className="text-xs text-stone-300 mt-1 tabular-nums">
+              <p className="text-xs text-stone-300 mt-0.5 tabular-nums">
                 {weeklySummary ? `${weeklySummary.totalWaitMinutes} min waited` : '0 min waited'} ·{' '}
                 {weeklySummary
                   ? `${formatInr(weeklySummary.earningRatePerMin, true)}/min${
@@ -211,21 +211,21 @@ export function WaitTimerClient({ restaurants }: { restaurants: Restaurant[] }) 
                   : '₹4.00/min'}
               </p>
             </div>
-            <Timer className="w-8 h-8 text-stone-500 shrink-0" />
+            <Timer className="w-7 h-7 text-stone-500 shrink-0" />
           </section>
 
           {/* Primary timer stage: huge number + huge lower button */}
-          <section className="rounded-xl bg-white border border-[#e2dfd7] p-5 space-y-5">
-            <div className="text-center py-2">
+          <section className="rounded-xl bg-white border border-[#e2dfd7] p-4 space-y-4">
+            <div className="text-center py-1">
               <p className="text-xs font-semibold uppercase tracking-wider text-[#57534e]">
                 {activeTimer
                   ? `${activeTimer.restaurantName} · ${activeTimer.app}`
                   : 'Gate wait clock'}
               </p>
-              <div className="font-mono text-6xl font-bold tracking-tight text-[#1c1917] tabular-nums mt-2">
+              <div className="font-mono text-5xl font-bold tracking-tight text-[#1c1917] tabular-nums mt-1.5">
                 {activeTimer ? formatElapsed(elapsedMs) : '00:00'}
               </div>
-              <p className="text-xs text-[#57534e] mt-2">
+              <p className="text-xs text-[#57534e] mt-1.5">
                 {activeTimer
                   ? 'Timer started when you reached the restaurant.'
                   : 'Pick the restaurant and start the timer when you reach the gate.'}

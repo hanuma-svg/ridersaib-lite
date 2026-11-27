@@ -28,7 +28,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const pushToast = useCallback(
     ({ title, description, variant }: Omit<ToastItem, 'id'>) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [{ id, title, description, variant }, ...prev].slice(0, 3));
+      setToasts((prev) => [{ id, title, description, variant }, ...prev].slice(0, 2));
       setTimeout(() => {
         dismiss(id);
       }, 4500);
