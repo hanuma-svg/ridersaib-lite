@@ -1,12 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { format } from 'date-fns';
 import { Briefcase, Check, X, Clock, MapPin, Loader2 } from 'lucide-react';
 import type { ShiftResponseStatus } from '@/lib/types/database';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { formatInr, formatIstShiftWindow } from '@/lib/format';
 import { useToast } from '@/components/ui/ToastProvider';
-import { CardSkeleton } from '@/components/ui/Skeletons';
+import { FeedSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 
@@ -43,13 +43,13 @@ export function ShiftInvitesClient({ riderId }: { riderId: string }) {
         error?: string;
       };
       if (!res.ok) {
-        setError(data.error ?? 'Failed to load shift invitations');
+        setError(data.error ?? 'Could not load shift offers. Try again.');
         return;
       }
       setError(null);
       setInvitations(data.invitations ?? []);
     } catch {
-      setError('Network error loading shift invitations');
+      setError('Could not load shift offers. Check your connection.');
     } finally {
       setLoading(false);
     }
@@ -65,14 +65,14 @@ export function ShiftInvitesClient({ riderId }: { riderId: string }) {
         };
         if (!active) return;
         if (!res.ok) {
-          setError(data.error ?? 'Failed to load shift invitations');
+          setError(data.error ?? 'Could not load shift offers. Try again.');
         } else {
           setError(null);
           setInvitations(data.invitations ?? []);
         }
       })
       .catch(() => {
-        if (active) setError('Network error loading shift invitations');
+        if (active) setError('Could not load shift offers. Check your connection.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -99,8 +99,8 @@ export function ShiftInvitesClient({ riderId }: { riderId: string }) {
         (payload) => {
           if (payload.eventType === 'INSERT') {
             pushToast({
-              title: 'New dark store shift invite!',
-              description: 'Check hourly payout & tap Accept to lock your slot.',
+              title: 'New dark-store shift offer',
+              description: 'Check the payout and tap Accept to lock your slot.',
               variant: 'info',
             });
           }
@@ -126,25 +126,25 @@ export function ShiftInvitesClient({ riderId }: { riderId: string }) {
       if (!res.ok) {
         pushToast({
           title: 'Could not update shift',
-          description: data.error ?? 'Please retry',
+          description: data.error ?? 'Try again.',
           variant: 'error',
         });
         return;
       }
 
       pushToast({
-        title: status === 'accepted' ? 'Shift Accepted!' : 'Shift Declined',
+        title: status === 'accepted' ? 'Shift confirmed' : 'Shift declined',
         description:
           status === 'accepted'
-            ? 'Store manager dashboard updated in real time.'
-            : 'You will stay in the open zone pool.',
+            ? 'Your slot is locked with the store.'
+            : 'You remain available for other shifts in your zone.',
         variant: status === 'accepted' ? 'success' : 'info',
       });
       await loadInvites();
     } catch {
       pushToast({
         title: 'Network error',
-        description: 'Could not reach server',
+        description: 'Could not reach the server. Try again.',
         variant: 'error',
       });
     } finally {
@@ -155,24 +155,21 @@ export function ShiftInvitesClient({ riderId }: { riderId: string }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-base font-bold text-slate-950 flex items-center gap-2">
-          <Briefcase className="w-4 h-4 text-orange-600" />
-          Dark Store Shift Invitations
-        </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Guaranteed hourly payouts from quick-commerce hubs near you
+        <h1 className="font-display text-base font-bold text-[#1c1917]">Store shift offers</h1>
+        <p className="text-xs text-[#57534e] mt-0.5">
+          Fixed hourly pay for dark-store runs in your zone.
         </p>
       </div>
 
       {error && <ErrorState message={error} onRetry={() => void loadInvites()} />}
 
       {loading ? (
-        <CardSkeleton rows={3} />
+        <FeedSkeleton rows={3} />
       ) : invitations.length === 0 ? (
         <EmptyState
           icon={Briefcase}
-          title="No shift invitations yet"
-          description="Keep your availability toggled ON in Profile to receive invites from dark stores in your zone."
+          title="No shift offers right now"
+          description="Keep shift availability turned on in Profile so nearby dark stores can invite you."
         />
       ) : (
         <div className="space-y-3">
@@ -180,48 +177,57 @@ export function ShiftInvitesClient({ riderId }: { riderId: string }) {
             if (!inv.shift) return null;
             const { shift } = inv;
             const isBusy = respondingId === shift.id;
+            const hours = Math.max(
+              1,
+              Math.round(
+                (new Date(shift.end_time).getTime() - new Date(shift.start_time).getTime()) /
+                  3600_000,
+              ),
+            );
+            const totalPay = hours * shift.hourly_rate_inr;
 
             return (
-              <div
+              <article
                 key={inv.id}
-                className="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs space-y-3"
+                className="rounded-xl bg-white border border-[#e2dfd7] p-4 space-y-4"
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-900 text-orange-400">
-                      {shift.store?.brand ?? 'Dark Store'}
+                    <span className="text-xs font-semibold text-[#c2410c] uppercase">
+                      {shift.store?.brand ?? 'Dark store'}
                     </span>
-                    <h2 className="text-sm font-bold text-slate-950 mt-1">
+                    <h2 className="font-display text-base font-bold text-[#1c1917] mt-0.5">
                       {shift.store?.name ?? 'Bengaluru Hub'}
                     </h2>
                   </div>
-                  <div className="text-right">
-                    <span className="text-lg font-extrabold text-emerald-700">
-                      ₹{shift.hourly_rate_inr}
+                  <div className="text-right tabular-nums shrink-0">
+                    <span className="font-display text-xl font-extrabold text-[#1c1917]">
+                      {formatInr(totalPay)}
                     </span>
-                    <span className="block text-[10px] font-semibold text-slate-500">/ hour</span>
+                    <span className="block text-xs text-[#57534e]">
+                      {formatInr(shift.hourly_rate_inr)}/hr · {hours}h
+                    </span>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-3 text-xs text-slate-600">
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                <div className="pt-3 border-t border-[#e2dfd7] space-y-1.5 text-xs text-[#57534e] tabular-nums">
+                  <p className="flex items-center gap-2">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" />
                     {shift.zone?.name ?? 'Bengaluru'}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-slate-400" />
-                    {format(new Date(shift.start_time), 'd MMM, h:mm a')} –{' '}
-                    {format(new Date(shift.end_time), 'h:mm a')}
-                  </span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                    {formatIstShiftWindow(shift.start_time, shift.end_time)}
+                  </p>
                 </div>
 
                 {inv.status === 'invited' ? (
-                  <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       disabled={isBusy}
                       onClick={() => void respond(shift.id, 'declined')}
-                      className="py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                      className="min-h-[48px] rounded-lg border border-[#d6d3cd] bg-white text-[#1c1917] text-sm font-semibold hover:bg-[#f6f5f2] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                     >
                       <X className="w-4 h-4" /> Decline
                     </button>
@@ -229,28 +235,28 @@ export function ShiftInvitesClient({ riderId }: { riderId: string }) {
                       type="button"
                       disabled={isBusy}
                       onClick={() => void respond(shift.id, 'accepted')}
-                      className="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                      className="min-h-[48px] rounded-lg bg-[#c2410c] text-white text-sm font-semibold hover:bg-[#9a3412] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                     >
                       {isBusy ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
                         <Check className="w-4 h-4" />
                       )}
-                      Accept Shift
+                      Accept shift
                     </button>
                   </div>
                 ) : (
                   <div
-                    className={`rounded-xl px-3 py-2 text-xs font-bold text-center ${
+                    className={`rounded-lg px-3.5 py-3 text-xs font-semibold text-center border ${
                       inv.status === 'accepted'
-                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                        : 'bg-slate-100 text-slate-600'
+                        ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                        : 'bg-[#f6f5f2] text-[#57534e] border-[#e2dfd7]'
                     }`}
                   >
-                    {inv.status === 'accepted' ? 'Confirmed — You accepted this shift' : 'Declined'}
+                    {inv.status === 'accepted' ? 'Confirmed for this shift' : 'Declined'}
                   </div>
                 )}
-              </div>
+              </article>
             );
           })}
         </div>

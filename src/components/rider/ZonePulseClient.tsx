@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { Radio, Briefcase, RefreshCw } from 'lucide-react';
+import { Briefcase, RefreshCw, ChevronRight } from 'lucide-react';
 import type { Zone } from '@/lib/types/database';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useToast } from '@/components/ui/ToastProvider';
-import { CardSkeleton, MapSkeleton } from '@/components/ui/Skeletons';
+import { FeedSkeleton, MapSkeleton } from '@/components/ui/Skeletons';
 import { ErrorState } from '@/components/ui/ErrorState';
 import type { RestaurantWithWait } from '@/components/rider/ZonePulseMap';
 import { ZoneReportSheet } from '@/components/rider/ZoneReportSheet';
@@ -52,14 +52,14 @@ export function ZonePulseClient({
         error?: string;
       };
       if (!restRes.ok || !repRes.ok) {
-        setError(restJson.error ?? repJson.error ?? 'Failed to fetch zone pulse');
+        setError(restJson.error ?? repJson.error ?? 'Could not load zone reports. Try again.');
         return;
       }
       setError(null);
       setRestaurants(restJson.restaurants ?? []);
       setReports(repJson.reports ?? []);
     } catch {
-      setError('Unable to load live zone pulse');
+      setError('Could not load zone reports. Check your connection.');
     } finally {
       setLoading(false);
     }
@@ -83,7 +83,7 @@ export function ZonePulseClient({
         };
         if (!active) return;
         if (!restRes.ok || !repRes.ok) {
-          setError(restJson.error ?? repJson.error ?? 'Failed to fetch zone pulse');
+          setError(restJson.error ?? repJson.error ?? 'Could not load zone reports. Try again.');
         } else {
           setError(null);
           setRestaurants(restJson.restaurants ?? []);
@@ -91,7 +91,7 @@ export function ZonePulseClient({
         }
       })
       .catch(() => {
-        if (active) setError('Unable to load live zone pulse');
+        if (active) setError('Could not load zone reports. Check your connection.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -126,11 +126,11 @@ export function ZonePulseClient({
           pushToast({
             title:
               newRow.type === 'wait_time'
-                ? `Live wait report: ${newRow.value_minutes ?? '?'}m`
+                ? `Wait report: ${newRow.value_minutes ?? '?'} min`
                 : newRow.type === 'traffic'
-                  ? 'Live traffic alert'
-                  : 'High demand alert',
-            description: newRow.note || 'New update in your zone',
+                  ? 'Traffic update'
+                  : 'Demand update',
+            description: newRow.note || 'New update in your zone.',
             variant: newRow.type === 'traffic' ? 'warning' : 'info',
           });
           void fetchZoneData(selectedZoneId);
@@ -145,43 +145,46 @@ export function ZonePulseClient({
 
   if (!selectedZone) {
     return (
-      <ErrorState message="No Bengaluru zones seeded yet. Run database migration & npm run seed." />
+      <ErrorState message="No Bengaluru zones found. Run database migrations and seed data." />
     );
   }
 
   return (
     <div className="space-y-4">
-      {/* Pending shift invite alert */}
       {pendingInvites > 0 && (
         <Link
           href="/rider/shifts"
-          className="flex items-center justify-between gap-3 rounded-2xl bg-orange-600 text-white px-4 py-3 shadow-md shadow-orange-600/20 hover:bg-orange-700 transition"
+          className="min-h-[48px] flex items-center justify-between gap-3 rounded-xl bg-[#c2410c] text-white px-4 py-2.5 hover:bg-[#9a3412] transition"
         >
-          <div className="flex items-center gap-2.5">
-            <Briefcase className="w-5 h-5 shrink-0" />
-            <div>
-              <p className="text-xs font-bold">
-                {pendingInvites} Store Shift Invitation{pendingInvites > 1 ? 's' : ''} Waiting
-              </p>
-              <p className="text-[11px] text-orange-100">Tap to review hourly rate &amp; accept</p>
-            </div>
+          <div className="flex items-center gap-2.5 text-sm font-semibold tabular-nums">
+            <Briefcase className="w-4 h-4 shrink-0" />
+            <span>
+              {pendingInvites} store shift offer{pendingInvites > 1 ? 's' : ''} waiting
+            </span>
           </div>
-          <span className="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-lg">View</span>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold">
+            Review <ChevronRight className="w-4 h-4" />
+          </span>
         </Link>
       )}
 
-      {/* Zone Switcher */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+      {/* Zone selector fits cleanly without horizontal scrollbar on 360px+ */}
+      <div className="flex items-center gap-2">
+        <div className="flex-1 grid grid-cols-3 gap-1.5">
           {zones.map((z) => (
             <button
               key={z.id}
               type="button"
-              onClick={() => setSelectedZoneId(z.id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+              onClick={() => {
+                if (z.id !== selectedZoneId) {
+                  setLoading(true);
+                  setSelectedZoneId(z.id);
+                }
+              }}
+              className={`min-h-[44px] px-2 rounded-lg text-xs font-semibold truncate transition cursor-pointer ${
                 z.id === selectedZoneId
-                  ? 'bg-slate-950 text-white shadow-xs'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'
+                  ? 'bg-[#1c1917] text-white'
+                  : 'bg-white text-[#57534e] border border-[#e2dfd7] hover:text-[#1c1917]'
               }`}
             >
               {z.name}
@@ -191,8 +194,11 @@ export function ZonePulseClient({
 
         <button
           type="button"
-          onClick={() => void fetchZoneData(selectedZoneId)}
-          className="p-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:text-slate-900 shrink-0"
+          onClick={() => {
+            setLoading(true);
+            void fetchZoneData(selectedZoneId);
+          }}
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-white border border-[#e2dfd7] text-[#57534e] hover:text-[#1c1917] shrink-0 cursor-pointer"
           aria-label="Refresh zone pulse"
         >
           <RefreshCw className="w-4 h-4" />
@@ -200,26 +206,27 @@ export function ZonePulseClient({
       </div>
 
       {error && (
-        <ErrorState message={error} onRetry={() => void fetchZoneData(selectedZoneId)} />
+        <ErrorState
+          message={error}
+          onRetry={() => {
+            setLoading(true);
+            void fetchZoneData(selectedZoneId);
+          }}
+        />
       )}
 
       {loading ? (
         <>
           <MapSkeleton />
-          <CardSkeleton rows={3} />
+          <FeedSkeleton rows={4} />
         </>
       ) : (
         <>
           <ZonePulseMap zone={selectedZone} restaurants={restaurants} />
 
           <div className="flex items-center justify-between pt-1">
-            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-              <Radio className="w-4 h-4 text-emerald-500 animate-pulse" />
-              Live Zone Feed
-            </h2>
-            <span className="text-[11px] text-slate-500 font-medium">
-              {reports.length} recent updates
-            </span>
+            <h1 className="font-display text-sm font-bold text-[#1c1917]">Zone feed</h1>
+            <span className="text-xs text-[#57534e] tabular-nums">{reports.length} recent</span>
           </div>
 
           <LiveReportsFeed reports={reports} />

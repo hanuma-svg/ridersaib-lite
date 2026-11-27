@@ -6,7 +6,7 @@ import type { User, Zone } from '@/lib/types/database';
 import type { ShiftKpis } from '@/lib/domain/shifts';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useToast } from '@/components/ui/ToastProvider';
-import { CardSkeleton } from '@/components/ui/Skeletons';
+import { StoreConsoleSkeleton } from '@/components/ui/Skeletons';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { StoreKpiCards } from '@/components/store/StoreKpiCards';
 import { CreateShiftForm } from '@/components/store/CreateShiftForm';
@@ -57,7 +57,7 @@ export function StoreDashboardClient({
       };
 
       if (!shiftsRes.ok || !ridersRes.ok) {
-        setError(shiftsJson.error ?? ridersJson.error ?? 'Failed to load store dashboard');
+        setError(shiftsJson.error ?? ridersJson.error ?? 'Could not load store data. Try again.');
         return;
       }
 
@@ -72,7 +72,7 @@ export function StoreDashboardClient({
         prev && nextShifts.some((s) => s.id === prev) ? prev : (nextShifts[0]?.id ?? null),
       );
     } catch {
-      setError('Network error loading store dashboard');
+      setError('Could not load store data. Check your connection.');
     } finally {
       setLoading(false);
     }
@@ -97,7 +97,9 @@ export function StoreDashboardClient({
         };
         if (!active) return;
         if (!shiftsRes.ok || !ridersRes.ok) {
-          setError(shiftsJson.error ?? ridersJson.error ?? 'Failed to load store dashboard');
+          setError(
+            shiftsJson.error ?? ridersJson.error ?? 'Could not load store data. Try again.',
+          );
           return;
         }
         const nextShifts = shiftsJson.shifts ?? [];
@@ -112,7 +114,7 @@ export function StoreDashboardClient({
         );
       })
       .catch(() => {
-        if (active) setError('Network error loading store dashboard');
+        if (active) setError('Could not load store data. Check your connection.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -135,8 +137,8 @@ export function StoreDashboardClient({
           const next = payload.new as { status?: string } | null;
           if (payload.eventType === 'UPDATE' && next?.status === 'accepted') {
             pushToast({
-              title: 'Rider accepted shift!',
-              description: 'Fill-rate progress updated live.',
+              title: 'Rider accepted shift',
+              description: 'Slot fill progress updated.',
               variant: 'success',
             });
           }
@@ -172,8 +174,8 @@ export function StoreDashboardClient({
       };
       if (!res.ok) {
         pushToast({
-          title: 'Invite failed',
-          description: data.error ?? 'Could not invite riders',
+          title: 'Could not send invites',
+          description: data.error ?? 'Try again.',
           variant: 'error',
         });
         return;
@@ -182,16 +184,16 @@ export function StoreDashboardClient({
       pushToast({
         title:
           (data.invitedCount ?? 0) > 0
-            ? `Invited ${data.invitedCount} top riders!`
-            : 'No new riders to invite',
-        description: data.message ?? 'Waiting for rider acceptances in real time.',
+            ? `Invited ${data.invitedCount} riders`
+            : 'No new riders left to invite',
+        description: data.message ?? 'Responses will appear here as riders accept.',
         variant: (data.invitedCount ?? 0) > 0 ? 'success' : 'info',
       });
       await loadDashboard(selectedZoneId);
     } catch {
       pushToast({
         title: 'Network error',
-        description: 'Could not send shift invitations',
+        description: 'Could not reach the server. Try again.',
         variant: 'error',
       });
     } finally {
@@ -200,29 +202,33 @@ export function StoreDashboardClient({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Zone Header */}
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-950 tracking-tight">
-            Dark Store Shift Dispatch
+          <h1 className="font-display text-xl font-bold text-[#1c1917] tracking-tight">
+            Shift dispatch
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Monitor slot vacancies and fill surge shifts from zone-ready riders
+          <p className="text-xs text-[#57534e] mt-0.5">
+            Track slot vacancies and invite available riders by zone.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200">
+          <div className="flex items-center gap-1 bg-white p-1 rounded-lg border border-[#e2dfd7]">
             {zones.map((z) => (
               <button
                 key={z.id}
                 type="button"
-                onClick={() => setSelectedZoneId(z.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                onClick={() => {
+                  if (z.id !== selectedZoneId) {
+                    setLoading(true);
+                    setSelectedZoneId(z.id);
+                  }
+                }}
+                className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   z.id === selectedZoneId
-                    ? 'bg-slate-950 text-white'
-                    : 'text-slate-600 hover:text-slate-950'
+                    ? 'bg-[#1c1917] text-white'
+                    : 'text-[#57534e] hover:text-[#1c1917]'
                 }`}
               >
                 {z.name}
@@ -232,8 +238,11 @@ export function StoreDashboardClient({
 
           <button
             type="button"
-            onClick={() => void loadDashboard(selectedZoneId)}
-            className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-slate-950"
+            onClick={() => {
+              setLoading(true);
+              void loadDashboard(selectedZoneId);
+            }}
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-white border border-[#e2dfd7] text-[#57534e] hover:text-[#1c1917] cursor-pointer"
             aria-label="Refresh dashboard"
           >
             <RefreshCw className="w-4 h-4" />
@@ -241,28 +250,23 @@ export function StoreDashboardClient({
         </div>
       </div>
 
-      {error && <ErrorState message={error} onRetry={() => void loadDashboard(selectedZoneId)} />}
+      {error && (
+        <ErrorState
+          message={error}
+          onRetry={() => {
+            setLoading(true);
+            void loadDashboard(selectedZoneId);
+          }}
+        />
+      )}
 
       <StoreKpiCards kpis={kpis} />
 
       {loading ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 space-y-4">
-            <CardSkeleton rows={4} />
-          </div>
-          <div className="lg:col-span-5">
-            <CardSkeleton rows={5} />
-          </div>
-        </div>
+        <StoreConsoleSkeleton />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 space-y-6">
-            <CreateShiftForm
-              zones={zones}
-              selectedZoneId={selectedZoneId}
-              onCreated={() => void loadDashboard(selectedZoneId)}
-            />
-
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-7 space-y-5">
             <ShiftProgressList
               shifts={shifts}
               selectedShiftId={selectedShiftId}
@@ -270,14 +274,20 @@ export function StoreDashboardClient({
               onInviteTopN={(shiftId, topN) => void handleInviteTopN(shiftId, topN)}
               invitingShiftId={invitingShiftId}
             />
-          </div>
 
-          <div className="lg:col-span-5">
             <RiderPoolTable
               riders={riders}
               selectedShiftId={selectedShiftId}
               onInviteTopN={(shiftId, topN) => void handleInviteTopN(shiftId, topN)}
               inviting={invitingShiftId !== null}
+            />
+          </div>
+
+          <div className="lg:col-span-5">
+            <CreateShiftForm
+              zones={zones}
+              selectedZoneId={selectedZoneId}
+              onCreated={() => void loadDashboard(selectedZoneId)}
             />
           </div>
         </div>

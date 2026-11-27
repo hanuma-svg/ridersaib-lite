@@ -19,10 +19,10 @@ function RecenterMap({ lat, lng }: { lat: number; lng: number }) {
 }
 
 const COLOR_MAP = {
-  green: { fill: '#10b981', stroke: '#047857', label: 'Fast (<10m)' },
-  amber: { fill: '#f59e0b', stroke: '#b45309', label: 'Moderate (10-19m)' },
-  red: { fill: '#ef4444', stroke: '#b91c1c', label: 'Slow (20+m)' },
-  unknown: { fill: '#64748b', stroke: '#334155', label: 'No recent reports' },
+  green: { fill: '#15803d', label: 'Under 10 min' },
+  amber: { fill: '#d97706', label: '10 to 19 min' },
+  red: { fill: '#dc2626', label: '20+ min' },
+  unknown: { fill: '#78716c', label: 'No recent report' },
 } as const;
 
 export function ZonePulseMap({
@@ -33,8 +33,8 @@ export function ZonePulseMap({
   restaurants: RestaurantWithWait[];
 }) {
   return (
-    <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-200">
-      <div className="h-72 sm:h-80 w-full">
+    <div className="rounded-xl overflow-hidden border border-[#e2dfd7] bg-white">
+      <div className="h-72 sm:h-80 w-full bg-stone-200">
         <MapContainer
           center={[zone.lat, zone.lng]}
           zoom={14}
@@ -57,22 +57,22 @@ export function ZonePulseMap({
                   color: '#ffffff',
                   weight: 2,
                   fillColor: palette.fill,
-                  fillOpacity: 0.92,
+                  fillOpacity: 0.94,
                 }}
               >
                 <Popup>
-                  <div className="text-xs space-y-1 min-w-[150px]">
-                    <p className="font-bold text-slate-900">{rest.name}</p>
-                    <p className="text-slate-600">
-                      60m Avg Wait:{' '}
-                      <strong className="text-slate-900">
+                  <div className="text-xs space-y-1 min-w-[160px] text-[#1c1917]">
+                    <p className="font-bold">{rest.name}</p>
+                    <p className="text-[#57534e] tabular-nums">
+                      60 min avg:{' '}
+                      <strong className="text-[#1c1917]">
                         {rest.waitStats.avgWaitMinutes !== null
                           ? `${rest.waitStats.avgWaitMinutes} min`
                           : 'No reports'}
                       </strong>
                     </p>
-                    <p className="text-[11px] text-slate-500">
-                      {palette.label} · {rest.waitStats.reportCount} report(s)
+                    <p className="text-[11px] text-[#57534e] tabular-nums">
+                      {palette.label} ({rest.waitStats.reportCount})
                     </p>
                   </div>
                 </Popup>
@@ -82,18 +82,17 @@ export function ZonePulseMap({
         </MapContainer>
       </div>
 
-      {/* Legend */}
-      <div className="bg-white/95 backdrop-blur px-3 py-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium text-slate-600">
-        <span className="font-semibold text-slate-800">{zone.name} · Last 60m</span>
+      <div className="px-3.5 py-2.5 border-t border-[#e2dfd7] flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534e] tabular-nums">
+        <span className="font-semibold text-[#1c1917]">{zone.name} · Last 60 min</span>
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> &lt;10m
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#15803d]" /> &lt;10m
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> 10-19m
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#d97706]" /> 10-19m
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> 20+m
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#dc2626]" /> 20+m
           </span>
         </div>
       </div>

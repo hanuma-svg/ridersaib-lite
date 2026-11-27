@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Zap, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { getSession } from '@/lib/auth/session';
 import { getSupabaseAdmin } from '@/lib/supabase/admin';
 import { DemoBanner } from '@/components/ui/DemoBanner';
@@ -33,45 +33,36 @@ export default async function RiderLayout({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#f6f5f2] text-[#1c1917]">
       <DemoBanner />
 
-      <header className="sticky top-0 z-30 bg-slate-950 text-white border-b border-slate-800">
-        <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center">
-              <Zap className="w-4 h-4 text-slate-950 fill-slate-950" />
-            </div>
-            <div className="leading-tight">
-              <span className="font-bold text-sm tracking-tight">RiderSaib</span>
-              <span className="block text-[10px] text-slate-400">
-                {session.name}
-              </span>
+      <header className="sticky top-0 z-30 bg-[#1c1917] text-[#f6f5f2] border-b border-stone-800">
+        <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2.5 min-w-0 rounded-lg">
+            <span className="w-8 h-8 rounded-lg bg-[#292524] border border-stone-700 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" aria-hidden="true">
+                <path d="M7 16L11 5H16L13.5 11H18.5L9.5 20L11.5 14H7V16Z" fill="#EA580C" />
+              </svg>
+            </span>
+            <div className="leading-tight min-w-0">
+              <span className="font-display font-bold text-sm tracking-tight block">RiderSaib</span>
+              <span className="block text-[11px] text-stone-300 truncate">{session.name}</span>
             </div>
           </Link>
 
-          <form action="/api/auth/logout" method="POST">
-            <LogoutButton />
-          </form>
+          <Link
+            href="/login"
+            className="min-h-[44px] px-3 inline-flex items-center gap-1.5 text-xs font-semibold text-stone-200 hover:text-white rounded-lg border border-stone-700 bg-[#292524] shrink-0"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Switch
+          </Link>
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-24">{children}</main>
+      <main className="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-32">{children}</main>
 
       <RiderBottomNav pendingInvites={pendingInvites} />
     </div>
-  );
-}
-
-function LogoutButton() {
-  return (
-    <Link
-      href="/login"
-      className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800"
-      title="Switch account"
-    >
-      <LogOut className="w-3.5 h-3.5" />
-      Switch
-    </Link>
   );
 }

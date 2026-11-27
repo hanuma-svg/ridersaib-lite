@@ -1,27 +1,70 @@
 @import 'tailwindcss';
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --accent: #f97316;
-  --accent-dark: #ea580c;
+  --canvas: #f6f5f2;
+  --surface: #ffffff;
+  --ink: #1c1917;
+  --muted: #57534e;
+  --border: #e2dfd7;
+  --saffron: #c2410c;
+  --saffron-hover: #9a3412;
+  --saffron-warm: #ea580c;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--canvas);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-ibm-plex-sans);
+  --font-display: var(--font-plus-jakarta-sans);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-ibm-plex-sans), system-ui, -apple-system, sans-serif;
 }
 
-/* Custom Leaflet container refinements */
+.font-display {
+  font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--saffron);
+  outline-offset: 2px;
+}
+
+@keyframes reportSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-report-in {
+  animation: reportSlideIn 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 .leaflet-container {
-  font-family: inherit;
+  font-family: var(--font-ibm-plex-sans), system-ui, sans-serif;
   z-index: 10;
 }

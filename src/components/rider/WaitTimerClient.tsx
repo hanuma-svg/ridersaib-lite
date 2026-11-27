@@ -1,12 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { formatDistanceToNow } from 'date-fns';
-import { Timer, Play, Square, IndianRupee, Loader2, History } from 'lucide-react';
+import { Timer, Play, Square, Loader2 } from 'lucide-react';
 import type { DeliveryApp, Restaurant, WaitLog } from '@/lib/types/database';
 import type { WeeklyWaitLossSummary } from '@/lib/domain/orders';
+import { formatInr, formatIstDate, formatIstTime } from '@/lib/format';
 import { useToast } from '@/components/ui/ToastProvider';
-import { CardSkeleton } from '@/components/ui/Skeletons';
+import { FeedSkeleton, TimerSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 
@@ -52,14 +52,14 @@ export function WaitTimerClient({ restaurants }: { restaurants: Restaurant[] }) 
         error?: string;
       };
       if (!res.ok) {
-        setError(data.error ?? 'Failed to fetch wait logs');
+        setError(data.error ?? 'Could not load wait logs. Try again.');
         return;
       }
       setError(null);
       setWaitLogs(data.waitLogs ?? []);
       setWeeklySummary(data.weeklySummary ?? null);
     } catch {
-      setError('Network error loading wait logs');
+      setError('Could not load wait logs. Check your connection.');
     } finally {
       setLoading(false);
     }
@@ -76,7 +76,7 @@ export function WaitTimerClient({ restaurants }: { restaurants: Restaurant[] }) 
         };
         if (!active) return;
         if (!res.ok) {
-          setError(data.error ?? 'Failed to fetch wait logs');
+          setError(data.error ?? 'Could not load wait logs. Try again.');
         } else {
           setError(null);
           setWaitLogs(data.waitLogs ?? []);
@@ -84,7 +84,7 @@ export function WaitTimerClient({ restaurants }: { restaurants: Restaurant[] }) 
         }
       })
       .catch(() => {
-        if (active) setError('Network error loading wait logs');
+        if (active) setError('Could not load wait logs. Check your connection.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -102,7 +102,7 @@ export function WaitTimerClient({ restaurants }: { restaurants: Restaurant[] }) 
           }
         }
       } catch {
-        // Ignore malformed localStorage
+        // Ignore corrupt timer cache
       }
     });
 
@@ -132,8 +132,8 @@ export function WaitTimerClient({ restaurants }: { restaurants: Restaurant[] }) 
     setElapsedMs(0);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     pushToast({
-      title: `Wait timer started at ${rest.name}`,
-      description: 'Tap Picked Up once order is handed over',
+      title: `Timer running at ${rest.name}`,
+      description: 'Tap Picked up when the order is handed over.',
       variant: 'info',
     });
   }
@@ -162,8 +162,8 @@ export function WaitTimerClient({ restaurants }: { restaurants: Restaurant[] }) 
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
         pushToast({
-          title: 'Failed to save wait log',
-          description: data.error ?? 'Please try again',
+          title: 'Could not save wait time',
+          description: data.error ?? 'Try stopping again.',
           variant: 'error',
         });
         return;
@@ -173,15 +173,15 @@ export function WaitTimerClient({ restaurants }: { restaurants: Restaurant[] }) 
       setActiveTimer(null);
       setElapsedMs(0);
       pushToast({
-        title: `Logged ${waitMinutes} min unpaid wait`,
-        description: `at ${activeTimer.restaurantName}`,
+        title: `Saved ${waitMinutes} min wait`,
+        description: activeTimer.restaurantName,
         variant: 'success',
       });
       await loadWaitLogs();
     } catch {
       pushToast({
         title: 'Network error',
-        description: 'Could not save wait log',
+        description: 'Could not reach the server. Try again.',
         variant: 'error',
       });
     } finally {
@@ -191,180 +191,173 @@ export function WaitTimerClient({ restaurants }: { restaurants: Restaurant[] }) 
 
   return (
     <div className="space-y-4">
-      {/* Weekly Lost Card */}
-      <div className="rounded-3xl bg-slate-950 text-white p-5 shadow-lg border border-slate-800">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-orange-400">
-            Unpaid Wait Impact (7 Days)
-          </span>
-          <IndianRupee className="w-4 h-4 text-orange-400" />
-        </div>
-        {weeklySummary ? (
-          <>
-            <p className="text-lg sm:text-xl font-bold mt-2 leading-snug">
-              This week you waited{' '}
-              <span className="text-orange-400">{weeklySummary.totalWaitMinutes} min</span>, which
-              is about{' '}
-              <span className="text-rose-400">₹{weeklySummary.estimatedLostInr} lost</span>
-            </p>
-            <p className="text-xs text-slate-400 mt-1.5">
-              Calculated at ₹{weeklySummary.earningRatePerMin}/min{' '}
-              {weeklySummary.usedFallbackRate
-                ? '(default ₹4/min fallback)'
-                : '(based on your logged orders average)'}
-            </p>
-          </>
-        ) : (
-          <div className="h-12 mt-2 bg-slate-800 rounded-xl animate-pulse" />
-        )}
-      </div>
-
-      {/* Active Timer Card */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-base font-bold text-slate-950 flex items-center gap-2">
-            <Timer className="w-4 h-4 text-orange-600" />
-            Live Pickup Wait Timer
-          </h1>
-          {activeTimer && (
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 animate-pulse">
-              WAITING
-            </span>
-          )}
-        </div>
-
-        {activeTimer ? (
-          <div className="rounded-2xl bg-orange-50 border border-orange-200 p-5 text-center space-y-3">
-            <p className="text-xs font-semibold text-orange-900">
-              {activeTimer.restaurantName} ·{' '}
-              <span className="uppercase">{activeTimer.app}</span>
-            </p>
-            <div className="text-4xl font-mono font-extrabold text-slate-950 tracking-wider">
-              {formatElapsed(elapsedMs)}
+      {/* Weekly loss readout */}
+      {loading && !weeklySummary ? (
+        <TimerSkeleton />
+      ) : (
+        <>
+          <section className="rounded-xl bg-[#1c1917] text-[#f6f5f2] p-4 flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs text-stone-300">Unpaid wait this week</p>
+              <p className="font-display text-3xl font-extrabold text-[#ea580c] tabular-nums mt-0.5">
+                {weeklySummary ? formatInr(weeklySummary.estimatedLostInr) : '₹0'}
+              </p>
+              <p className="text-xs text-stone-300 mt-1 tabular-nums">
+                {weeklySummary ? `${weeklySummary.totalWaitMinutes} min waited` : '0 min waited'} ·{' '}
+                {weeklySummary
+                  ? `${formatInr(weeklySummary.earningRatePerMin, true)}/min${
+                      weeklySummary.usedFallbackRate ? ' default' : ''
+                    }`
+                  : '₹4.00/min'}
+              </p>
             </div>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={handlePickedUp}
-              className="w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 disabled:opacity-60 flex items-center justify-center gap-2 transition cursor-pointer"
-            >
-              {saving ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Square className="w-4 h-4 fill-current" />
-              )}
-              Picked Up — Stop &amp; Save Wait
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <div>
-              <label
-                htmlFor="wait-restaurant"
-                className="block text-xs font-semibold text-slate-700 mb-1"
-              >
-                Restaurant / Pickup Hub
-              </label>
-              <select
-                id="wait-restaurant"
-                value={selectedRestId}
-                onChange={(e) => setSelectedRestId(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
-              >
-                {restaurants.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Timer className="w-8 h-8 text-stone-500 shrink-0" />
+          </section>
 
-            <div>
-              <label htmlFor="wait-app" className="block text-xs font-semibold text-slate-700 mb-1">
-                Delivery App
-              </label>
-              <select
-                id="wait-app"
-                value={selectedApp}
-                onChange={(e) => setSelectedApp(e.target.value as DeliveryApp)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
-              >
-                <option value="swiggy">Swiggy</option>
-                <option value="zomato">Zomato</option>
-                <option value="zepto">Zepto</option>
-                <option value="blinkit">Blinkit</option>
-                <option value="rapido">Rapido</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-
-            <button
-              type="button"
-              disabled={!selectedRestId}
-              onClick={handleArrived}
-              className="w-full py-3 rounded-xl bg-orange-600 text-white text-sm font-bold hover:bg-orange-700 disabled:opacity-50 flex items-center justify-center gap-2 transition cursor-pointer"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              Arrived at Pickup
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* History */}
-      <div className="space-y-2.5">
-        <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-          <History className="w-4 h-4 text-slate-500" />
-          Recent Wait Logs
-        </h2>
-
-        {error && <ErrorState message={error} onRetry={() => void loadWaitLogs()} />}
-
-        {loading ? (
-          <CardSkeleton rows={3} />
-        ) : waitLogs.length === 0 ? (
-          <EmptyState
-            icon={Timer}
-            title="No wait logs recorded"
-            description="Tap Arrived when you reach a restaurant to track unpaid waiting time."
-          />
-        ) : (
-          waitLogs.map((log) => {
-            const restName = Array.isArray(log.restaurant)
-              ? log.restaurant[0]?.name
-              : log.restaurant?.name;
-            return (
-              <div
-                key={log.id}
-                className="rounded-2xl bg-white border border-slate-200 px-4 py-3 flex items-center justify-between gap-3"
-              >
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-900 truncate">
-                    {restName ?? 'Restaurant'}
-                  </p>
-                  <p className="text-[11px] text-slate-500 uppercase mt-0.5">
-                    {log.app} ·{' '}
-                    <span className="normal-case">
-                      {formatDistanceToNow(new Date(log.arrived_at), { addSuffix: true })}
-                    </span>
-                  </p>
-                </div>
-                <span
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${
-                    log.wait_minutes >= 20
-                      ? 'bg-rose-100 text-rose-800'
-                      : log.wait_minutes >= 10
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-emerald-100 text-emerald-800'
-                  }`}
-                >
-                  {log.wait_minutes} min
-                </span>
+          {/* Primary timer stage: huge number + huge lower button */}
+          <section className="rounded-xl bg-white border border-[#e2dfd7] p-5 space-y-5">
+            <div className="text-center py-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#57534e]">
+                {activeTimer
+                  ? `${activeTimer.restaurantName} · ${activeTimer.app}`
+                  : 'Gate wait clock'}
+              </p>
+              <div className="font-mono text-6xl font-bold tracking-tight text-[#1c1917] tabular-nums mt-2">
+                {activeTimer ? formatElapsed(elapsedMs) : '00:00'}
               </div>
-            );
-          })
-        )}
-      </div>
+              <p className="text-xs text-[#57534e] mt-2">
+                {activeTimer
+                  ? 'Timer started when you reached the restaurant.'
+                  : 'Pick the restaurant and start the timer when you reach the gate.'}
+              </p>
+            </div>
+
+            {!activeTimer && (
+              <div className="space-y-3 pt-2 border-t border-[#e2dfd7]">
+                <div>
+                  <label
+                    htmlFor="wait-restaurant"
+                    className="block text-xs font-semibold text-[#1c1917] mb-1.5"
+                  >
+                    Restaurant
+                  </label>
+                  <select
+                    id="wait-restaurant"
+                    value={selectedRestId}
+                    onChange={(e) => setSelectedRestId(e.target.value)}
+                    className="w-full min-h-[48px] rounded-lg border border-[#d6d3cd] px-3 text-sm bg-white"
+                  >
+                    {restaurants.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="wait-app"
+                    className="block text-xs font-semibold text-[#1c1917] mb-1.5"
+                  >
+                    Delivery app
+                  </label>
+                  <select
+                    id="wait-app"
+                    value={selectedApp}
+                    onChange={(e) => setSelectedApp(e.target.value as DeliveryApp)}
+                    className="w-full min-h-[48px] rounded-lg border border-[#d6d3cd] px-3 text-sm bg-white"
+                  >
+                    <option value="swiggy">Swiggy</option>
+                    <option value="zomato">Zomato</option>
+                    <option value="zepto">Zepto</option>
+                    <option value="blinkit">Blinkit</option>
+                    <option value="rapido">Rapido</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {activeTimer ? (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handlePickedUp}
+                className="w-full min-h-[56px] rounded-lg bg-emerald-700 text-white text-base font-bold hover:bg-emerald-800 disabled:opacity-60 flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                {saving ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <Square className="w-5 h-5 fill-current" />
+                )}
+                Picked up, save wait
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={!selectedRestId}
+                onClick={handleArrived}
+                className="w-full min-h-[56px] rounded-lg bg-[#c2410c] text-white text-base font-bold hover:bg-[#9a3412] disabled:opacity-50 flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <Play className="w-5 h-5 fill-current" />
+                Start timer
+              </button>
+            )}
+          </section>
+
+          <section className="space-y-2">
+            <h1 className="font-display text-sm font-bold text-[#1c1917]">Recent wait logs</h1>
+
+            {error && <ErrorState message={error} onRetry={() => void loadWaitLogs()} />}
+
+            {loading ? (
+              <FeedSkeleton rows={3} />
+            ) : waitLogs.length === 0 ? (
+              <EmptyState
+                icon={Timer}
+                title="No wait logs yet"
+                description="Start the timer when you arrive at a kitchen to track unpaid delays."
+              />
+            ) : (
+              <div className="rounded-xl bg-white border border-[#e2dfd7] divide-y divide-[#e2dfd7]">
+                {waitLogs.map((log) => {
+                  const restName = Array.isArray(log.restaurant)
+                    ? log.restaurant[0]?.name
+                    : log.restaurant?.name;
+                  return (
+                    <div
+                      key={log.id}
+                      className="px-4 py-3 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[#1c1917] truncate">
+                          {restName ?? 'Restaurant'}
+                        </p>
+                        <p className="text-xs text-[#57534e] mt-0.5 tabular-nums">
+                          <span className="uppercase font-medium">{log.app}</span> ·{' '}
+                          {formatIstDate(log.arrived_at)}, {formatIstTime(log.arrived_at)}
+                        </p>
+                      </div>
+                      <span
+                        className={`px-2.5 py-1 rounded-lg border text-xs font-semibold tabular-nums shrink-0 ${
+                          log.wait_minutes >= 20
+                            ? 'bg-rose-50 text-rose-900 border-rose-200'
+                            : log.wait_minutes >= 10
+                              ? 'bg-amber-50 text-amber-900 border-amber-200'
+                              : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                        }`}
+                      >
+                        {log.wait_minutes} min
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

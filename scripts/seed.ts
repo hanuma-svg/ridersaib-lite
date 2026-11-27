@@ -12,62 +12,89 @@ const ZONES = [
 
 const RESTAURANTS_BY_ZONE: Record<string, Array<{ name: string; dLat: number; dLng: number }>> = {
   Koramangala: [
-    { name: 'Truffles Koramangala', dLat: 0.0018, dLng: -0.0021 },
-    { name: 'Meghana Foods 5th Block', dLat: -0.0012, dLng: -0.0034 },
-    { name: 'Empire Restaurant 80ft Rd', dLat: 0.0029, dLng: 0.0019 },
-    { name: 'Third Wave Coffee 4th Block', dLat: 0.0007, dLng: 0.0028 },
-    { name: 'Leons Burgers & Wings', dLat: -0.0024, dLng: -0.0011 },
-    { name: 'A2B Veg Koramangala', dLat: 0.0035, dLng: -0.0015 },
-    { name: 'Brik Oven Koramangala', dLat: -0.0005, dLng: -0.0042 },
-    { name: 'China Pearl 6th Block', dLat: 0.0041, dLng: 0.0004 },
-    { name: 'Corner House Ice Cream', dLat: -0.0031, dLng: 0.0025 },
+    { name: 'Udupi Sagar 5th Block', dLat: 0.0018, dLng: -0.0021 },
+    { name: 'Dakhni Biryani House', dLat: -0.0012, dLng: -0.0034 },
+    { name: 'Kaveri Filter Coffee 80ft Rd', dLat: 0.0029, dLng: 0.0019 },
+    { name: 'Banyan Leaf Kitchen 4th Block', dLat: 0.0007, dLng: 0.0028 },
+    { name: 'South Gate Rolls & Grill', dLat: -0.0024, dLng: -0.0011 },
+    { name: 'Namma Dosa Corner 6th Block', dLat: 0.0035, dLng: -0.0015 },
+    { name: '80ft Road Wok', dLat: -0.0005, dLng: -0.0042 },
+    { name: 'Garam Masala Express', dLat: 0.0041, dLng: 0.0004 },
+    { name: 'Madiwala Cross Bakery', dLat: -0.0031, dLng: 0.0025 },
   ],
   'HSR Layout': [
-    { name: 'Rameshwaram Cafe HSR', dLat: 0.0021, dLng: -0.0018 },
-    { name: 'Asha Tiffins Sector 2', dLat: -0.0019, dLng: 0.0026 },
-    { name: 'Nandhana Palace HSR', dLat: 0.0034, dLng: 0.0014 },
-    { name: 'Chai Point 27th Main', dLat: -0.0008, dLng: -0.0029 },
-    { name: 'Polar Bear 19th Main', dLat: 0.0011, dLng: 0.0037 },
-    { name: 'California Burrito HSR', dLat: -0.0028, dLng: -0.0012 },
-    { name: 'Biryani Blues 14th Main', dLat: 0.0042, dLng: -0.0022 },
-    { name: 'Subway 27th Main', dLat: -0.0035, dLng: 0.0009 },
+    { name: 'Sector 2 Idli House', dLat: 0.0021, dLng: -0.0018 },
+    { name: '27th Main Darshini', dLat: -0.0019, dLng: 0.0026 },
+    { name: 'Agara Spice Route', dLat: 0.0034, dLng: 0.0014 },
+    { name: 'Malnad Kitchen HSR', dLat: -0.0008, dLng: -0.0029 },
+    { name: '19th Main Bakehouse', dLat: 0.0011, dLng: 0.0037 },
+    { name: 'Deccan Tandoor Express', dLat: -0.0028, dLng: -0.0012 },
+    { name: '14th Main Rice Bowl Co.', dLat: 0.0042, dLng: -0.0022 },
+    { name: 'HSR Courtyard Tiffins', dLat: -0.0035, dLng: 0.0009 },
   ],
   Indiranagar: [
-    { name: 'Toit Brewpub 100ft Rd', dLat: 0.0014, dLng: -0.0006 },
-    { name: 'MTR 100 Feet Road', dLat: -0.0023, dLng: 0.0018 },
-    { name: 'Rameshwaram Cafe Indiranagar', dLat: 0.0031, dLng: -0.0024 },
-    { name: 'Sendhoor Coffee 12th Main', dLat: -0.0011, dLng: -0.0033 },
-    { name: 'Bologna 12th Main', dLat: 0.0009, dLng: 0.0029 },
-    { name: 'Chinita Real Mexican', dLat: -0.0032, dLng: 0.0005 },
-    { name: 'Phobidden Fruit 12th Main', dLat: 0.0025, dLng: 0.0031 },
-    { name: 'Umesh Refreshments', dLat: -0.0006, dLng: 0.0041 },
+    { name: '100ft Road Darshini', dLat: 0.0014, dLng: -0.0006 },
+    { name: '12th Main Brew & Bake', dLat: -0.0023, dLng: 0.0018 },
+    { name: 'Halasuru Biryani Co.', dLat: 0.0031, dLng: -0.0024 },
+    { name: 'Domlur Tiffin Room', dLat: -0.0011, dLng: -0.0033 },
+    { name: 'CMH Road Shawarma', dLat: 0.0009, dLng: 0.0029 },
+    { name: 'Indiranagar Curry Pot', dLat: -0.0032, dLng: 0.0005 },
+    { name: 'East End Noodle Bar', dLat: 0.0025, dLng: 0.0031 },
+    { name: '80ft Road Meals & Curries', dLat: -0.0006, dLng: 0.0041 },
   ],
 };
 
-const FIRST_NAMES = [
-  'Karthik',
-  'Suresh',
-  'Manjunath',
-  'Darshan',
-  'Praveen',
-  'Naveen',
-  'Ramesh',
-  'Vinod',
-  'Harish',
-  'Deepak',
-  'Kiran',
-  'Santosh',
-  'Mahesh',
-  'Lokesh',
-  'Girish',
-  'Vikram',
-  'Sanjay',
-  'Rajesh',
-  'Ashok',
-  'Chetan',
+const RIDER_NAMES = [
+  'Karthik R',
+  'Imran S',
+  'Praveen Gowda',
+  'Deepak Verma',
+  'Senthil N',
+  'Harish Kulkarni',
+  'Gaurav Mishra',
+  'Faizal Khan',
+  'Vivek Menon',
+  'Rakesh Yadav',
+  'Manjunath B',
+  'Darshan Shetty',
+  'Naveen Reddy',
+  'Salman Pasha',
+  'Vinod Nair',
+  'Kiran Patil',
+  'Santosh Das',
+  'Mahesh Hegde',
+  'Lokesh Kumar',
+  'Girish Acharya',
+  'Vikram Chauhan',
+  'Sanjay Joshi',
+  'Ashok Murthy',
+  'Chetan Deshmukh',
+  'Tarun Bose',
+  'Wasim Ahmed',
+  'Nitin Tiwari',
+  'Raghu Prasad',
+  'Arvind Iyer',
+  'Bharath Chandra',
 ];
 
-const LAST_INITIALS = ['R', 'K', 'M', 'S', 'B', 'G', 'N', 'P', 'V', 'H'];
+// Skewed realistic ratings: most between 4.1 and 4.85, with a tail down to 3.6
+const SKEWED_RATINGS = [
+  4.91, 4.86, 4.82, 4.78, 4.74, 4.71, 4.68, 4.63, 4.59, 4.55,
+  4.52, 4.48, 4.44, 4.39, 4.35, 4.28, 4.21, 4.14, 3.92, 3.64,
+];
+
+// Skewed tenure in months: most riders under 8 months, a few veterans up to 40 months
+const SKEWED_TENURE_MONTHS = [
+  2, 3, 4, 5, 6, 7, 3, 5, 8, 11,
+  4, 6, 2, 14, 19, 7, 1, 28, 36, 40,
+];
+
+// Skewed wait distribution: mostly 6 to 14 min, occasional 25+ min bottlenecks
+const SKEWED_WAIT_MINUTES = [
+  6, 8, 9, 11, 12, 7, 14, 10, 27,
+  8, 13, 6, 17, 9, 25, 11, 7, 31,
+  12, 8, 10, 29, 6, 14, 9,
+];
 
 async function seed() {
   const supabase = getSupabaseAdmin();
@@ -98,7 +125,7 @@ async function seed() {
   const hsr = zoneByName.get('HSR Layout')!;
   const indiranagar = zoneByName.get('Indiranagar')!;
 
-  console.log('Seeding 25 restaurants...');
+  console.log('Seeding 25 Bengaluru restaurants...');
   const restaurantRows = insertedZones.flatMap((zone) => {
     const items = RESTAURANTS_BY_ZONE[zone.name as string] ?? [];
     return items.map((r) => ({
@@ -118,25 +145,25 @@ async function seed() {
     throw new Error(`Failed to insert restaurants: ${restError?.message}`);
   }
 
-  console.log('Seeding demo users and 60 riders...');
+  console.log('Seeding demo logins and 60 zone riders...');
   const demoUsersPayload = [
     {
       role: 'rider' as const,
-      name: 'Arjun Kumar (Demo Rider)',
+      name: 'Arjun Kumar',
       phone: '+919876543210',
       zone_id: koramangala.id as string,
-      rating: 4.88,
-      tenure_months: 16,
+      rating: 4.84,
+      tenure_months: 14,
       verified: true,
       available: true,
     },
     {
       role: 'store_manager' as const,
-      name: 'Priya Nair (Demo Store Manager)',
+      name: 'Priya Nair',
       phone: '+919876543211',
       zone_id: koramangala.id as string,
-      rating: 4.95,
-      tenure_months: 24,
+      rating: 4.92,
+      tenure_months: 22,
       verified: true,
       available: false,
     },
@@ -145,8 +172,8 @@ async function seed() {
       name: 'Rohan Shetty',
       phone: '+919876543212',
       zone_id: hsr.id as string,
-      rating: 4.9,
-      tenure_months: 18,
+      rating: 4.88,
+      tenure_months: 17,
       verified: true,
       available: false,
     },
@@ -155,8 +182,8 @@ async function seed() {
       name: 'Ananya Rao',
       phone: '+919876543213',
       zone_id: indiranagar.id as string,
-      rating: 4.92,
-      tenure_months: 20,
+      rating: 4.9,
+      tenure_months: 19,
       verified: true,
       available: false,
     },
@@ -164,20 +191,20 @@ async function seed() {
 
   const riderPoolPayload = Array.from({ length: 60 }, (_, idx) => {
     const zone = insertedZones[idx % insertedZones.length];
-    const first = FIRST_NAMES[idx % FIRST_NAMES.length];
-    const last = LAST_INITIALS[Math.floor(idx / FIRST_NAMES.length) % LAST_INITIALS.length];
-    const rating = Number((4.05 + ((idx * 17) % 93) / 100).toFixed(2));
-    const tenureMonths = 2 + ((idx * 5) % 34);
+    const baseName = RIDER_NAMES[idx % RIDER_NAMES.length];
+    const suffix = idx >= RIDER_NAMES.length ? ` ${Math.floor(idx / RIDER_NAMES.length) + 1}` : '';
+    const rating = SKEWED_RATINGS[(idx * 3) % SKEWED_RATINGS.length];
+    const tenureMonths = SKEWED_TENURE_MONTHS[(idx * 7) % SKEWED_TENURE_MONTHS.length];
     const verified = idx % 4 !== 3;
     const available = idx % 5 !== 4;
-    const phoneNum = 9000001000 + idx;
+    const phoneNum = 9012301000 + idx * 13;
 
     return {
       role: 'rider' as const,
-      name: `${first} ${last}.`,
+      name: `${baseName}${suffix}`,
       phone: `+91${phoneNum}`,
       zone_id: zone.id as string,
-      rating: Math.min(4.99, rating),
+      rating,
       tenure_months: tenureMonths,
       verified,
       available,
@@ -199,12 +226,12 @@ async function seed() {
   const indManager = insertedUsers.find((u) => u.phone === '+919876543213')!;
   const allRiders = insertedUsers.filter((u) => u.role === 'rider');
 
-  console.log('Seeding 3 dark stores...');
+  console.log('Seeding 3 Bengaluru dark stores...');
   const { data: insertedStores, error: storesError } = await supabase
     .from('stores')
     .insert([
       {
-        name: 'Zepto Koramangala 4th Block Hub',
+        name: 'Koramangala 4th Block Hub',
         brand: 'Zepto',
         zone_id: koramangala.id,
         lat: 12.9344,
@@ -212,7 +239,7 @@ async function seed() {
         manager_id: korManager.id,
       },
       {
-        name: 'Blinkit HSR Sector 2 Dark Store',
+        name: 'HSR Sector 2 Store',
         brand: 'Blinkit',
         zone_id: hsr.id,
         lat: 12.9114,
@@ -220,7 +247,7 @@ async function seed() {
         manager_id: hsrManager.id,
       },
       {
-        name: 'Swiggy Instamart Indiranagar 100ft',
+        name: 'Indiranagar 100ft Hub',
         brand: 'Instamart',
         zone_id: indiranagar.id,
         lat: 12.9769,
@@ -247,45 +274,70 @@ async function seed() {
     created_at: string;
   }> = [];
 
-  // Ensure every restaurant gets realistic wait_time reports in the last 55 mins (green/amber/red mix)
+  const RIDER_WAIT_NOTES_HIGH = [
+    'Gate closed, use side entrance. Orders backed up.',
+    '12 riders waiting outside counter.',
+    'Kitchen running 25 min behind on Swiggy and Zomato.',
+    'Packaging delayed, security holding pickups at gate.',
+  ];
+  const RIDER_WAIT_NOTES_MID = [
+    'Counter busy, taking 10 to 14 min.',
+    'Two bulk orders ahead at pickup desk.',
+    'Moderate rush near 5th Block lane.',
+  ];
+  const RIDER_WAIT_NOTES_LOW = [
+    'Packet ready on shelf, quick handoff.',
+    'No queue right now.',
+    'In and out in 6 min.',
+  ];
+
+  // Cluster recent reports within the past 55 min so map markers reflect live wait bands
   insertedRestaurants.forEach((rest, idx) => {
     const zoneRiders = allRiders.filter((r) => r.zone_id === rest.zone_id);
     const rider = zoneRiders[idx % zoneRiders.length];
-    const waitOptions = [6, 8, 12, 15, 22, 28, 7, 18, 25];
-    const waitVal = waitOptions[idx % waitOptions.length];
-    const minsAgo = 5 + (idx % 45);
+    const waitVal = SKEWED_WAIT_MINUTES[idx % SKEWED_WAIT_MINUTES.length];
+    const minsAgo = 4 + ((idx * 3) % 48);
+    const note =
+      waitVal >= 20
+        ? RIDER_WAIT_NOTES_HIGH[idx % RIDER_WAIT_NOTES_HIGH.length]
+        : waitVal >= 10
+          ? RIDER_WAIT_NOTES_MID[idx % RIDER_WAIT_NOTES_MID.length]
+          : RIDER_WAIT_NOTES_LOW[idx % RIDER_WAIT_NOTES_LOW.length];
+
     reportPayloads.push({
       zone_id: rest.zone_id as string,
       restaurant_id: rest.id as string,
       rider_id: rider.id as string,
       type: 'wait_time',
       value_minutes: waitVal,
-      note:
-        waitVal >= 20
-          ? `${rest.name} kitchen backed up (${waitVal}m wait)`
-          : waitVal >= 10
-            ? `Moderate queue at ${rest.name}`
-            : `Quick handoff at ${rest.name}`,
+      note,
       created_at: new Date(now - minsAgo * 60_000).toISOString(),
     });
   });
 
-  // Add older 60-120 min historical traffic & demand reports
+  // Add older 65-120 min traffic and demand notes across micro-areas
+  const HISTORICAL_NOTES = [
+    { type: 'traffic' as const, area: 'Koramangala', text: 'Sony World signal jammed toward Ejipura.' },
+    { type: 'high_demand' as const, area: 'Koramangala', text: 'Lunch surge near 5th Block, stacks coming fast.' },
+    { type: 'traffic' as const, area: 'HSR Layout', text: '27th Main dug up near Sector 2 turn.' },
+    { type: 'high_demand' as const, area: 'HSR Layout', text: 'Evening grocery rush near Agara lake.' },
+    { type: 'traffic' as const, area: 'Indiranagar', text: '100 Feet Road slow near 12th Main signal.' },
+    { type: 'high_demand' as const, area: 'Indiranagar', text: 'Dinner orders picking up along CMH Road.' },
+  ];
+
   for (let i = 0; i < 18; i++) {
-    const zone = insertedZones[i % insertedZones.length];
+    const sample = HISTORICAL_NOTES[i % HISTORICAL_NOTES.length];
+    const zone = zoneByName.get(sample.area)!;
     const zoneRiders = allRiders.filter((r) => r.zone_id === zone.id);
     const rider = zoneRiders[(i + 3) % zoneRiders.length];
     const minsAgo = 65 + i * 3;
-    const isTraffic = i % 2 === 0;
     reportPayloads.push({
       zone_id: zone.id as string,
       restaurant_id: null,
       rider_id: rider.id as string,
-      type: isTraffic ? 'traffic' : 'high_demand',
+      type: sample.type,
       value_minutes: null,
-      note: isTraffic
-        ? `Slow signal junction in ${zone.name}`
-        : `High order surge near ${zone.name} main road`,
+      note: sample.text,
       created_at: new Date(now - minsAgo * 60_000).toISOString(),
     });
   }
@@ -297,13 +349,15 @@ async function seed() {
 
   console.log('Seeding wait_logs and orders_log...');
   const apps: DeliveryApp[] = ['swiggy', 'zomato', 'zepto', 'blinkit', 'rapido'];
+  const DEMO_WAIT_SERIES = [8, 12, 6, 26, 11, 9];
   const waitLogPayloads = Array.from({ length: 18 }, (_, i) => {
     const isDemo = i < 6;
     const rider = isDemo ? demoRider : allRiders[(i * 3) % allRiders.length];
     const zoneRests = insertedRestaurants.filter((r) => r.zone_id === rider.zone_id);
     const rest = zoneRests[i % zoneRests.length];
-    const waitMin = 6 + ((i * 5) % 21);
-    const hoursAgo = isDemo ? (i + 1) * 8 : 1 + (i % 2);
+    const waitMin = isDemo ? DEMO_WAIT_SERIES[i] : SKEWED_WAIT_MINUTES[i % SKEWED_WAIT_MINUTES.length];
+    // Cluster demo rider waits across recent lunch/dinner windows within the trailing 7 days
+    const hoursAgo = isDemo ? [4, 19, 28, 43, 67, 92][i] : 1 + (i % 2);
     const arrivedAt = new Date(now - hoursAgo * 3600_000 - waitMin * 60_000);
     const pickedUpAt = new Date(arrivedAt.getTime() + waitMin * 60_000);
 
@@ -326,40 +380,40 @@ async function seed() {
     {
       rider_id: demoRider.id,
       app: 'zepto' as const,
-      pickup: 'Zepto Hub 4th Block',
+      pickup: 'Koramangala 4th Block Hub',
       drop: 'Koramangala 1st Block',
-      distance_km: 1.8,
-      payout_inr: 68,
+      distance_km: 1.7,
+      payout_inr: 61,
       wait_minutes: 3,
-      created_at: new Date(now - 20 * 60_000).toISOString(),
+      created_at: new Date(now - 24 * 60_000).toISOString(),
     },
     {
       rider_id: demoRider.id,
       app: 'swiggy' as const,
-      pickup: 'Truffles 5th Block',
+      pickup: 'Udupi Sagar 5th Block',
       drop: 'Ejipura Signal',
       distance_km: 2.6,
-      payout_inr: 74,
+      payout_inr: 73,
       wait_minutes: 14,
-      created_at: new Date(now - 15 * 60_000).toISOString(),
+      created_at: new Date(now - 17 * 60_000).toISOString(),
     },
     {
       rider_id: demoRider.id,
       app: 'zomato' as const,
-      pickup: 'Meghana Foods',
+      pickup: 'Dakhni Biryani House',
       drop: 'HSR Sector 1',
       distance_km: 3.4,
-      payout_inr: 88,
-      wait_minutes: 8,
-      created_at: new Date(now - 10 * 60_000).toISOString(),
+      payout_inr: 87,
+      wait_minutes: 9,
+      created_at: new Date(now - 11 * 60_000).toISOString(),
     },
     {
       rider_id: demoRider.id,
       app: 'blinkit' as const,
-      pickup: 'Blinkit 80ft Rd',
+      pickup: '80ft Road Hub',
       drop: 'Koramangala 6th Block',
-      distance_km: 1.4,
-      payout_inr: 56,
+      distance_km: 1.3,
+      payout_inr: 43,
       wait_minutes: 2,
       created_at: new Date(now - 5 * 60_000).toISOString(),
     },
@@ -408,7 +462,7 @@ async function seed() {
   );
 
   const shiftResponsesPayload = [
-    // Invite demo rider so they see a live invitation right away
+    // Keep demo rider invited so they see a pending shift offer immediately on login
     {
       shift_request_id: korShift.id,
       rider_id: demoRider.id,
@@ -434,9 +488,9 @@ async function seed() {
     throw new Error(`Failed to insert shift_responses: ${respError.message}`);
   }
 
-  console.log('Seed completed successfully!');
-  console.log('Demo Rider phone: +919876543210 (OTP: 1234)');
-  console.log('Demo Store Manager phone: +919876543211 (OTP: 1234)');
+  console.log('Seed completed.');
+  console.log('Demo Rider: +91 98765 43210 (OTP: 1234)');
+  console.log('Demo Store Manager: +91 98765 43211 (OTP: 1234)');
 }
 
 seed().catch((err) => {

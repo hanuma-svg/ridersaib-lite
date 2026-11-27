@@ -4,26 +4,65 @@ import type { ReportType } from '../src/lib/types/database';
 
 loadLocalEnv();
 
-const TRAFFIC_NOTES = [
-  'Slow moving traffic near Sony World Signal',
-  'Waterlogging slowing 80ft Road junction',
-  'Heavy evening bottleneck on Outer Ring Road',
-  'Metro barricade causing 10m detour near 100ft Rd',
-];
+const TRAFFIC_NOTES: Record<string, string[]> = {
+  Koramangala: [
+    'Sony World signal jammed toward 100ft Rd.',
+    'Waterlogging slowing 80ft Road near Indoor Stadium.',
+    '5th Block lane blocked by unloading truck.',
+  ],
+  'HSR Layout': [
+    '27th Main signal taking two cycles near Sector 2.',
+    'Slow traffic approaching Silk Board flyover ramp.',
+    '19th Main bottleneck near BDA Complex.',
+  ],
+  Indiranagar: [
+    'Metro barricade narrowing CMH Road near 100ft turn.',
+    '12th Main double-parked cars slowing bikes.',
+    'Domlur flyover ramp moving slow.',
+  ],
+};
 
-const DEMAND_NOTES = [
-  'Sudden rain surge — high Swiggy/Zomato orders',
-  'Zepto & Blinkit 10-min surge near residential blocks',
-  'Dinner rush starting early — strong payout multipliers',
-  'Multiple stacked grocery orders available',
-];
+const DEMAND_NOTES: Record<string, string[]> = {
+  Koramangala: [
+    'Light rain starting near 5th Block, orders stacking up.',
+    'Zepto and Blinkit pings steady around 4th Block.',
+    'Dinner rush building on 80ft Road.',
+  ],
+  'HSR Layout': [
+    'Grocery surge around Sector 2 apartments.',
+    'Steady Swiggy and Zomato payouts near 27th Main.',
+    'Evening snack orders picking up on 14th Main.',
+  ],
+  Indiranagar: [
+    'High order volume along 100 Feet Road.',
+    'Stacked grocery pickups near 12th Main.',
+    'Late evening dinner rush starting early.',
+  ],
+};
+
+// Skewed toward realistic 6-14 min waits with occasional 25+ min spikes
+const SIMULATED_WAIT_MINUTES = [6, 7, 8, 9, 10, 12, 13, 14, 18, 25, 29];
 
 function randomItem<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+function isPeakIstHour(): boolean {
+  const istHour = Number(
+    new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: 'numeric',
+      hour12: false,
+    }).format(new Date()),
+  );
+  return (istHour >= 12 && istHour <= 14) || (istHour >= 19 && istHour <= 22);
+}
+
 function randomDelayMs(): number {
-  return 3000 + Math.floor(Math.random() * 3000);
+  // Slightly faster ticks during Bengaluru lunch/dinner peaks
+  return isPeakIstHour()
+    ? 3000 + Math.floor(Math.random() * 2000)
+    : 4000 + Math.floor(Math.random() * 2000);
 }
 
 async function tick() {
@@ -55,19 +94,22 @@ async function tick() {
     const rest = randomItem(zoneRests);
     type = 'wait_time';
     restaurantId = rest.id;
-    valueMinutes = randomItem([5, 8, 10, 14, 18, 22, 28, 32]);
+    valueMinutes = randomItem(SIMULATED_WAIT_MINUTES);
     note =
       valueMinutes >= 20
-        ? `${rest.name}: ${valueMinutes}+ min kitchen delay`
+        ? randomItem([
+            'Gate closed, use side entrance. Kitchen backed up.',
+            `Long counter queue, ${valueMinutes} min wait.`,
+          ])
         : valueMinutes >= 10
-          ? `${rest.name}: ~${valueMinutes} min pickup queue`
-          : `${rest.name}: Fast ${valueMinutes} min handoff`;
+          ? `Steady queue, about ${valueMinutes} min pickup.`
+          : `Ready on shelf, ${valueMinutes} min handoff.`;
   } else if (roll < 0.83) {
     type = 'traffic';
-    note = `${zone.name}: ${randomItem(TRAFFIC_NOTES)}`;
+    note = randomItem(TRAFFIC_NOTES[zone.name] ?? ['Slow moving traffic at main junction.']);
   } else {
     type = 'high_demand';
-    note = `${zone.name}: ${randomItem(DEMAND_NOTES)}`;
+    note = randomItem(DEMAND_NOTES[zone.name] ?? ['Orders picking up across the zone.']);
   }
 
   const { error: insertError } = await supabase.from('zone_reports').insert({
@@ -82,10 +124,12 @@ async function tick() {
   if (insertError) {
     console.error('[sim] Failed to insert zone_report:', insertError.message);
   } else {
-    console.log(`[sim] ${zone.name} | ${type}${valueMinutes !== null ? ` (${valueMinutes}m)` : ''} — ${note}`);
+    console.log(
+      `[sim] ${zone.name} | ${type}${valueMinutes !== null ? ` (${valueMinutes}m)` : ''} - ${note}`,
+    );
   }
 
-  // Occasionally accept an invited shift response so store dashboards fill in real time
+  // Keep demo rider's pending invite untouched so live shift demos remain predictable
   if (Math.random() < 0.3) {
     const { data: demoRider } = await supabase
       .from('users')
@@ -134,7 +178,7 @@ async function tick() {
               .eq('id', shift.id);
           }
         }
-        console.log(`[sim] Shift response ${target.id} accepted!`);
+        console.log(`[sim] Shift response ${target.id} accepted.`);
       }
     }
   }

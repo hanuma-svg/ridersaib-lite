@@ -1,8 +1,13 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth/session';
 import { getSupabaseAdmin } from '@/lib/supabase/admin';
 import type { Zone } from '@/lib/types/database';
 import { ZonePulseClient } from '@/components/rider/ZonePulseClient';
+
+export const metadata: Metadata = {
+  title: 'Zone Pulse',
+};
 
 export default async function RiderPulsePage() {
   const session = await getSession();

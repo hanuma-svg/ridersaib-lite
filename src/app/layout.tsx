@@ -1,31 +1,44 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { IBM_Plex_Sans, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { ToastProvider } from '@/components/ui/ToastProvider';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const ibmPlexSans = IBM_Plex_Sans({
+  variable: '--font-ibm-plex-sans',
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: '--font-plus-jakarta-sans',
   subsets: ['latin'],
+  weight: ['600', '700', '800'],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: '--font-jetbrains-mono',
+  subsets: ['latin'],
+  weight: ['500', '700'],
 });
 
 export const metadata: Metadata = {
-  title: 'RiderSaib Lite — The Only App You Need',
+  title: {
+    default: 'RiderSaib | The Only App You Need',
+    template: '%s | RiderSaib',
+  },
   description:
-    'Live zone intelligence, unpaid wait tracking, multi-app order ranking, and real-time dark store shift staffing for Bengaluru riders.',
+    'Live Bengaluru pickup wait times, unpaid wait tracking, multi-app order math, and dark-store shift dispatch.',
   manifest: '/manifest.webmanifest',
-  icons: {
-    icon: '/icon-192.svg',
-    apple: '/icon-192.svg',
+  openGraph: {
+    title: 'RiderSaib | The Only App You Need',
+    description:
+      'Live Bengaluru pickup wait times, unpaid wait tracking, multi-app order math, and dark-store shift dispatch.',
+    type: 'website',
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#F97316',
+  themeColor: '#C2410C',
   width: 'device-width',
   initialScale: 1,
 };
@@ -36,8 +49,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full bg-slate-50 text-slate-900 flex flex-col">
+    <html
+      lang="en"
+      className={`${ibmPlexSans.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full bg-[#f6f5f2] text-[#1c1917] flex flex-col">
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

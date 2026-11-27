@@ -1,8 +1,13 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/auth/session';
 import { getSupabaseAdmin } from '@/lib/supabase/admin';
 import type { Zone } from '@/lib/types/database';
 import { StoreDashboardClient } from '@/components/store/StoreDashboardClient';
+
+export const metadata: Metadata = {
+  title: 'Store Ops',
+};
 
 export default async function StorePage() {
   const session = await getSession();

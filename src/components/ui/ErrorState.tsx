@@ -8,16 +8,16 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 flex items-start gap-3 text-rose-900">
-      <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+    <div className="rounded-xl border border-rose-300 bg-rose-50 p-4 flex items-start gap-3 text-rose-950">
+      <AlertCircle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
       <div className="flex-1 text-sm">
-        <p className="font-semibold">Something went wrong</p>
-        <p className="text-xs text-rose-700 mt-0.5">{message}</p>
+        <p className="font-semibold">Could not load this section</p>
+        <p className="text-xs text-rose-800 mt-0.5 leading-relaxed">{message}</p>
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="mt-2 inline-flex items-center px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 transition"
+            className="mt-3 min-h-[44px] px-4 py-2 rounded-lg bg-rose-700 text-white text-xs font-semibold hover:bg-rose-800 transition cursor-pointer"
           >
             Try again
           </button>

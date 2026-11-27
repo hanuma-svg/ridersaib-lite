@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { PlusCircle, Loader2 } from 'lucide-react';
+import { Plus, Loader2 } from 'lucide-react';
 import type { Zone } from '@/lib/types/database';
 import { useToast } from '@/components/ui/ToastProvider';
 
@@ -20,8 +20,8 @@ export function CreateShiftForm({
   onCreated: () => void;
 }) {
   const [zoneId, setZoneId] = useState(selectedZoneId || zones[0]?.id || '');
-  const [ridersNeeded, setRidersNeeded] = useState('5');
-  const [hourlyRate, setHourlyRate] = useState('170');
+  const [ridersNeeded, setRidersNeeded] = useState('4');
+  const [hourlyRate, setHourlyRate] = useState('175');
   const [startTime, setStartTime] = useState(() =>
     toLocalInputValue(new Date(Date.now() + 30 * 60_000)),
   );
@@ -51,18 +51,18 @@ export function CreateShiftForm({
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setError(data.error ?? 'Failed to create shift request');
+        setError(data.error ?? 'Could not post shift. Check the rider count and times.');
         return;
       }
 
       pushToast({
-        title: 'Shift request posted!',
-        description: `Seeking ${ridersNeeded} riders at ₹${hourlyRate}/hr`,
+        title: 'Shift request posted',
+        description: `Looking for ${ridersNeeded} riders at ₹${hourlyRate}/hr.`,
         variant: 'success',
       });
       onCreated();
     } catch {
-      setError('Network error posting shift request');
+      setError('Network error. Check your connection and try again.');
     } finally {
       setSubmitting(false);
     }
@@ -71,43 +71,40 @@ export function CreateShiftForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4"
+      className="rounded-xl bg-white border border-[#e2dfd7] p-5 space-y-4 lg:sticky lg:top-20"
     >
       <div>
-        <h2 className="text-base font-bold text-slate-950 flex items-center gap-2">
-          <PlusCircle className="w-4 h-4 text-orange-600" />
-          Post New Shift Request
-        </h2>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Fill dark store surge vacancies from the zone-ready pool
+        <h2 className="font-display text-sm font-bold text-[#1c1917]">Post shift request</h2>
+        <p className="text-xs text-[#57534e] mt-0.5">
+          Set the window and hourly rate to invite riders from the zone pool.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <label htmlFor="shift-zone" className="block text-xs font-semibold text-slate-700 mb-1">
-            Zone
-          </label>
-          <select
-            id="shift-zone"
-            value={zoneId || selectedZoneId}
-            onChange={(e) => setZoneId(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
-          >
-            {zones.map((z) => (
-              <option key={z.id} value={z.id}>
-                {z.name}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div>
+        <label htmlFor="shift-zone" className="block text-xs font-semibold text-[#1c1917] mb-1">
+          Zone
+        </label>
+        <select
+          id="shift-zone"
+          value={zoneId || selectedZoneId}
+          onChange={(e) => setZoneId(e.target.value)}
+          className="w-full min-h-[44px] rounded-lg border border-[#d6d3cd] px-3 text-sm bg-white"
+        >
+          {zones.map((z) => (
+            <option key={z.id} value={z.id}>
+              {z.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
+      <div className="grid grid-cols-2 gap-3">
         <div>
           <label
             htmlFor="shift-riders"
-            className="block text-xs font-semibold text-slate-700 mb-1"
+            className="block text-xs font-semibold text-[#1c1917] mb-1"
           >
-            Riders Needed
+            Riders needed
           </label>
           <input
             id="shift-riders"
@@ -117,13 +114,13 @@ export function CreateShiftForm({
             required
             value={ridersNeeded}
             onChange={(e) => setRidersNeeded(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="w-full min-h-[44px] rounded-lg border border-[#d6d3cd] px-3 text-sm tabular-nums bg-white"
           />
         </div>
 
         <div>
-          <label htmlFor="shift-rate" className="block text-xs font-semibold text-slate-700 mb-1">
-            Hourly Rate (₹/hr)
+          <label htmlFor="shift-rate" className="block text-xs font-semibold text-[#1c1917] mb-1">
+            Hourly rate (₹)
           </label>
           <input
             id="shift-rate"
@@ -133,15 +130,15 @@ export function CreateShiftForm({
             required
             value={hourlyRate}
             onChange={(e) => setHourlyRate(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="w-full min-h-[44px] rounded-lg border border-[#d6d3cd] px-3 text-sm tabular-nums bg-white"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label htmlFor="shift-start" className="block text-xs font-semibold text-slate-700 mb-1">
-            Start Time
+          <label htmlFor="shift-start" className="block text-xs font-semibold text-[#1c1917] mb-1">
+            Start time
           </label>
           <input
             id="shift-start"
@@ -149,13 +146,13 @@ export function CreateShiftForm({
             required
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="w-full min-h-[44px] rounded-lg border border-[#d6d3cd] px-3 text-xs tabular-nums bg-white"
           />
         </div>
 
         <div>
-          <label htmlFor="shift-end" className="block text-xs font-semibold text-slate-700 mb-1">
-            End Time
+          <label htmlFor="shift-end" className="block text-xs font-semibold text-[#1c1917] mb-1">
+            End time
           </label>
           <input
             id="shift-end"
@@ -163,13 +160,13 @@ export function CreateShiftForm({
             required
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+            className="w-full min-h-[44px] rounded-lg border border-[#d6d3cd] px-3 text-xs tabular-nums bg-white"
           />
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700 font-medium">
+        <div className="rounded-lg bg-rose-50 border border-rose-300 px-3 py-2 text-xs text-rose-900 font-medium">
           {error}
         </div>
       )}
@@ -177,10 +174,10 @@ export function CreateShiftForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-orange-600 text-white text-sm font-bold hover:bg-orange-700 disabled:opacity-60 inline-flex items-center justify-center gap-2 transition cursor-pointer"
+        className="w-full min-h-[44px] px-4 rounded-lg bg-[#c2410c] text-white text-sm font-semibold hover:bg-[#9a3412] disabled:opacity-60 inline-flex items-center justify-center gap-2 transition cursor-pointer"
       >
-        {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-        Create Shift Request
+        {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+        Post shift request
       </button>
     </form>
   );

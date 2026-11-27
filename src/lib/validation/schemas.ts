@@ -17,11 +17,11 @@ export const loginSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^\+?[0-9]{10,13}$/, 'Enter a valid 10–13 digit phone number'),
+    .regex(/^\+?[0-9]{10,13}$/, 'Enter a 10-digit mobile number.'),
   otp: z
     .string()
     .trim()
-    .regex(/^[0-9]{4}$/, 'Enter a 4-digit OTP (use 1234 for demo)'),
+    .regex(/^[0-9]{4}$/, 'Enter the 4-digit OTP (1234 for demo).'),
   name: z.string().trim().min(2).max(60).optional(),
   zoneId: z.string().uuid().optional(),
 });
